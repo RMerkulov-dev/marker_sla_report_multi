@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NorthStar Memorial Group — SLA Performance Report</title>
+<style>
+  :root {
+    --bg: #faf9f8;
+    --surface: #ffffff;
+    --surface2: #f3f2f1;
+    --border: #e1dfdd;
+    --border-hover: #c8c6c4;
+    --accent: #0f6cbd;
+    --accent-hover: #115ea3;
+    --red: #e57373;
+    --severe-red: #d13438;
+    --yellow: #ffb74d;
+    --green: #107c10;
+    --text: #242424;
+    --muted: #616161;
+    --font: 'Segoe UI', 'Segoe UI Web (West European)', -apple-system, BlinkMacSystemFont, Roboto, 'Helvetica Neue', sans-serif;
+    --mono: Consolas, 'Courier New', monospace;
+    --shadow-card: 0px 1.6px 3.6px rgba(0, 0, 0, 0.13), 0px 0.3px 0.9px rgba(0, 0, 0, 0.11);
+    --shadow-flyout: 0px 6.4px 14.4px rgba(0, 0, 0, 0.13), 0px 1.2px 3.6px rgba(0, 0, 0, 0.11);
+    --radius-control: 4px;
+    --radius-card: 8px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #201f1e;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── TOP NAVIGATION BAR (Power BI style) ─── */
+  .top-bar {
+    background: #1b1a19;
+    border-bottom: 1px solid #323130;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    height: 48px;
+    gap: 0;
+    flex-shrink: 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .top-bar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-right: 20px;
+    border-right: 1px solid #323130;
+    margin-right: 12px;
+  }
+
+  .top-bar-brand svg { flex-shrink: 0; }
+
+  .top-bar-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #ffffff;
+    white-space: nowrap;
+  }
+  .top-bar-subtitle {
+    font-size: 11px;
+    color: #a19f9d;
+  }
+
+  .top-bar-spacer { flex: 1; }
+
+  .top-bar-info {
+    font-size: 11px;
+    color: #a19f9d;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .top-bar-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #107c10;
+    display: inline-block;
+  }
+
+  /* ─── REPORT SHELL ─── */
+  .report-shell {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    height: calc(100vh - 48px);
+  }
+
+  /* ─── LEFT PAGE NAVIGATOR (Power BI pages panel) ─── */
+  .page-nav {
+    width: 180px;
+    background: #252423;
+    border-right: 1px solid #323130;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 0;
+    flex-shrink: 0;
+    overflow-y: auto;
+  }
+
+  .page-nav-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: #797775;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 0 16px 10px;
+  }
+
+  .page-tab {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    cursor: pointer;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    position: relative;
+    transition: background 0.15s;
+    border-left: 3px solid transparent;
+  }
+
+  .page-tab:hover { background: #32302f; }
+
+  .page-tab.active {
+    background: #323130;
+    border-left-color: var(--accent);
+  }
+
+  .page-tab-thumb {
+    width: 36px;
+    height: 27px;
+    background: #3b3a39;
+    border-radius: 3px;
+    border: 1px solid #484644;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+  }
+
+  .page-tab.active .page-tab-thumb {
+    border-color: var(--accent);
+  }
+
+  .page-tab-info { display: flex; flex-direction: column; }
+
+  .page-tab-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: #d2d0ce;
+    line-height: 1.3;
+  }
+
+  .page-tab.active .page-tab-name { color: #ffffff; }
+
+  .page-tab-desc {
+    font-size: 10px;
+    color: #797775;
+    margin-top: 2px;
+  }
+
+  /* ─── MAIN CONTENT AREA ─── */
+  .report-content {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── PAGE HEADER ─── */
+  .page-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .page-header-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .page-header-meta {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .page-badge {
+    background: var(--accent);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 12px;
+  }
+
+  /* ─── KPI STRIP ─── */
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 20px 24px 4px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .kpi-value { font-size: 28px; font-weight: 700; color: var(--text); line-height: 1.1; }
+  .kpi-sub { font-size: 11px; color: var(--muted); }
+  .kpi-value.breach { color: var(--severe-red); }
+  .kpi-value.ok { color: var(--green); }
+
+  /* ─── FILTER PANEL (page 2 only) ─── */
+  .filters-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .filters-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-right: 4px;
+    white-space: nowrap;
+  }
+
+  .filter-group { display: flex; align-items: center; gap: 8px; }
+  .filter-label { font-size: 13px; color: var(--text); font-weight: 500; white-space: nowrap; }
+
+  .filter-select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 32px 6px 10px;
+    border-radius: var(--radius-control);
+    font-size: 13px;
+    font-family: var(--font);
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2212%22%20height%3D%2212%22%20viewBox%3D%220%200%2012%2012%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M2.22%204.22a.75.75%200%20011.06%200L6%206.94l2.72-2.72a.75.75%200%20111.06%201.06l-3.25%203.25a.75.75%200%2001-1.06%200L2.22%205.28a.75.75%200%20010-1.06z%22%20fill%3D%22%23616161%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    transition: border-color 0.2s;
+    min-width: 130px;
+  }
+  .filter-select:hover { border-color: var(--border-hover); }
+  .filter-select:focus { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -1px; }
+
+  .filter-date {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: var(--radius-control);
+    font-size: 13px;
+    font-family: var(--font);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .filter-date:hover { border-color: var(--border-hover); }
+  .filter-date:focus { border-color: var(--accent); outline: 1px solid var(--accent); outline-offset: -1px; }
+
+  .filter-sep { width: 1px; height: 22px; background: var(--border); flex-shrink: 0; }
+
+  .filter-reset-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 12px;
+    border-radius: var(--radius-control);
+    font-size: 12px;
+    font-family: var(--font);
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .filter-reset-btn:hover { border-color: var(--border-hover); color: var(--text); background: var(--surface2); }
+
+  /* ─── MAIN LAYOUT ─── */
+  .main { padding: 16px 24px 24px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+
+  /* ─── PANELS ─── */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+  }
+  .panel-title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .panel-subtitle { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .panel-body { padding: 20px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  .chart-container { position: relative; width: 100%; height: 420px; }
+  .chart-container-sm { position: relative; width: 100%; height: 300px; }
+
+  .legend-item { display: flex; align-items: center; gap: 8px; }
+  .legend-box { width: 14px; height: 14px; border-radius: 3px; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .legend-lbl { font-size: 13px; color: var(--text); font-weight: 500; }
+
+  /* ─── TABLE ─── */
+  .table-container { max-height: 320px; overflow-y: auto; }
+  .data-table { width: 100%; border-collapse: collapse; text-align: left; }
+  .data-table th {
+    position: sticky; top: 0; z-index: 10;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px; color: var(--muted); font-weight: 600;
+    background: var(--surface2);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px; color: var(--text);
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: #fdfcfb; }
+  .status-breach { color: var(--severe-red); font-weight: 600; background: rgba(209,52,56,0.08); padding: 2px 8px; border-radius: 4px; display: inline-block; }
+
+  /* ─── BUTTONS ─── */
+  .export-btn {
+    background: var(--accent);
+    color: #ffffff;
+    border: 1px solid transparent;
+    padding: 6px 14px;
+    border-radius: var(--radius-control);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: background 0.2s;
+  }
+  .export-btn:hover { background: var(--accent-hover); }
+
+  /* ─── PAGE VISIBILITY ─── */
+  .report-page { display: none; flex-direction: column; flex: 1; }
+  .report-page.active { display: flex; }
+
+  /* ─── SUMMARY STAGE CARDS (overview page) ─── */
+  .stage-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .stage-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 14px 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+  .stage-card-name { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 8px; }
+  .stage-card-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+  .stage-card-label { color: var(--muted); }
+  .stage-card-val { font-weight: 600; }
+  .stage-card-val.over { color: var(--severe-red); }
+  .stage-card-val.ok { color: var(--green); }
+  .stage-bar-wrap { margin-top: 10px; height: 4px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .stage-bar { height: 100%; border-radius: 2px; transition: width 0.6s ease; }
+  .stage-bar.over { background: var(--severe-red); }
+  .stage-bar.ok { background: var(--green); }
+
+  /* ─── ACTIVE FILTER CHIPS ─── */
+  .active-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 8px 24px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    min-height: 36px;
+  }
+  .active-filters-label { font-size: 11px; color: var(--muted); font-weight: 500; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #deecf9;
+    border: 1px solid #b3d6f2;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .chip-x {
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
+    margin-left: 2px;
+    opacity: 0.7;
+  }
+  .chip-x:hover { opacity: 1; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-hover); border-radius: 3px; }
+
+  /* Thumbnail SVG icons for nav */
+  .thumb-icon { opacity: 0.5; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     TOP BAR
+═══════════════════════════════════════════ -->
+<div class="top-bar">
+  <div class="top-bar-brand">
+    <!-- Star icon -->
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M11 2L13.09 8.26L20 8.27L14.45 12.14L16.55 18.4L11 14.77L5.45 18.4L7.55 12.14L2 8.27L8.91 8.26L11 2Z" fill="#0f6cbd"/>
+    </svg>
+    <div>
+      <div class="top-bar-title">NorthStar Memorial Group</div>
+      <div class="top-bar-subtitle">SLA Performance Report</div>
+    </div>
+  </div>
+
+  <div class="top-bar-spacer"></div>
+
+  <div class="top-bar-info">
+    <span class="top-bar-dot"></span>
+    Last refreshed: March 23, 2026
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     REPORT SHELL
+═══════════════════════════════════════════ -->
+<div class="report-shell">
+
+  <!-- LEFT PAGE NAVIGATOR -->
+  <div class="page-nav">
+    <div class="page-nav-label">Pages</div>
+
+    <!-- Page 1 tab -->
+    <button class="page-tab active" onclick="switchPage(1)" id="tab1">
+      <div class="page-tab-thumb">
+        <!-- Mini chart icon -->
+        <svg class="thumb-icon" width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="5" width="4" height="10" rx="1" fill="#0f6cbd" opacity="0.6"/>
+          <rect x="8" y="2" width="4" height="13" rx="1" fill="#0f6cbd" opacity="0.8"/>
+          <rect x="14" y="7" width="4" height="8" rx="1" fill="#0f6cbd" opacity="0.6"/>
+          <rect x="20" y="4" width="2" height="11" rx="1" fill="#0f6cbd" opacity="0.4"/>
+          <line x1="2" y1="16" x2="22" y2="16" stroke="#797775" stroke-width="1"/>
+        </svg>
+      </div>
+      <div class="page-tab-info">
+        <span class="page-tab-name">Key SLA Summary</span>
+        <span class="page-tab-desc">Last 30d</span>
+      </div>
+    </button>
+
+    <!-- Page 2 tab -->
+    <button class="page-tab" onclick="switchPage(2)" id="tab2">
+      <div class="page-tab-thumb">
+        <!-- Filter icon -->
+        <svg class="thumb-icon" width="24" height="18" viewBox="0 0 24 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <line x1="3" y1="4" x2="21" y2="4" stroke="#0f6cbd" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="6" y1="9" x2="18" y2="9" stroke="#0f6cbd" stroke-width="1.5" stroke-linecap="round"/>
+          <line x1="9" y1="14" x2="15" y2="14" stroke="#0f6cbd" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="page-tab-info">
+        <span class="page-tab-name">Analysis</span>
+        <span class="page-tab-desc">Filtered view</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="report-content">
+
+    <!-- ════════════════════════════════
+         PAGE 1: OVERVIEW
+    ════════════════════════════════ -->
+    <div class="report-page active" id="page1">
+
+
+
+      <!-- KPI Strip -->
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Active Cases</div>
+          <div class="kpi-value">3500</div>
+         
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Cases with failed SLA</div>
+          <div class="kpi-value breach">1350</div>
+         
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Average Time (Median)</div>
+          <div class="kpi-value">12d</div>
+          
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Time in Stage (Median)</div>
+          <div class="kpi-value ok">9d</div>
+         
+        </div>
+      </div>
+
+      <div class="main">
+
+        <!-- Full-width main chart -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">SLA Target vs Average Time — All Stages</div>
+              <div class="panel-subtitle">Consolidated view across all milestones</div>
+            </div>
+            <div style="display:flex; gap:24px; align-items:center;">
+              <div class="legend-item"><div class="legend-box" style="background:#e1dfdd;"></div><span class="legend-lbl">SLA Target</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:#0f6cbd;"></div><span class="legend-lbl">Average Time</span></div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="chart-container"><canvas id="overviewChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Two col: Donut + Trend Line -->
+        <div class="two-col">
+
+          <!-- Donut: Cases by Stage -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Cases with failed SLAs by Stage</div>
+              </div>
+            </div>
+            <div class="panel-body" style="display:flex; align-items:center; gap:24px;">
+              <div style="position:relative; width:220px; height:220px; flex-shrink:0;">
+                <canvas id="donutChart"></canvas>
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;">
+                  <div style="font-size:26px;font-weight:700;color:var(--text);line-height:1;">289</div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:2px;">Total Cases</div>
+                </div>
+              </div>
+              <div id="donutLegend" style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:0;"></div>
+            </div>
+          </div>
+
+          <!-- Line: Monthly trend -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <div class="panel-title">Monthly Trend</div>
+                <div class="panel-subtitle">Active cases per stage — daily view</div>
+              </div>
+
+            </div>
+            <div class="panel-body">
+              <div class="chart-container-sm"><canvas id="trendChart"></canvas></div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════
+         PAGE 2: FILTERED ANALYSIS
+    ════════════════════════════════ -->
+    <div class="report-page" id="page2">
+
+      <div class="page-header">
+        <div>
+          <div class="page-header-title">Filtered Analysis</div>
+          <div class="page-header-meta">Use the filters below to drill into specific segments</div>
+        </div>
+        <span class="page-badge">Page 2 of 2</span>
+      </div>
+
+      <!-- FILTERS BAR -->
+      <div class="filters-bar">
+        <span class="filters-title">🔽 Filters</span>
+
+        <div class="filter-sep"></div>
+
+        <div class="filter-group">
+          <span class="filter-label">Date</span>
+          <input type="date" class="filter-date" id="dateFromFilter" title="Start Date">
+          <span style="color:var(--muted); font-size:12px;">–</span>
+          <input type="date" class="filter-date" id="dateToFilter" title="End Date">
+        </div>
+
+        <div class="filter-sep"></div>
+
+        <div class="filter-group">
+          <span class="filter-label">Region</span>
+          <select class="filter-select" id="regionFilter">
+            <option value="all">All Regions</option>
+            <option value="florida">Florida</option>
+            <option value="memorial_plan">Memorial Plan</option>
+            <option value="northern_pacific">Northern Pacific</option>
+            <option value="red_river">Red River</option>
+            <option value="west">West</option>
+          </select>
+        </div>
+
+        <div class="filter-sep"></div>
+
+        <div class="filter-group">
+          <span class="filter-label">Material</span>
+          <select class="filter-select" id="materialFilter">
+            <option value="all">All Materials</option>
+            <option value="granite">Granite</option>
+            <option value="bronze">Bronze</option>
+          </select>
+        </div>
+
+        <div class="filter-sep"></div>
+
+        <div class="filter-group">
+          <span class="filter-label">Milestone</span>
+          <select class="filter-select" id="milestoneFilter">
+            <option value="all">All Milestones</option>
+            <option value="sketch_received">Sketch Received</option>
+            <option value="sketch_approved">Sketch Approved</option>
+            <option value="memorial_received">Memorial Received</option>
+            <option value="iwo_completed">Installation Work Order Completed</option>
+          </select>
+        </div>
+
+        <div class="filter-sep"></div>
+
+        <div class="filter-group">
+          <span class="filter-label">Stage</span>
+          <select class="filter-select" id="stageFilter">
+            <option value="all">All Stages</option>
+            <option value="Sketch Requested">Sketch Requested</option>
+            <option value="Sketch Received">Sketch Received</option>
+            <option value="Sketch Approved">Sketch Approved</option>
+            <option value="Vendor Confirmation">Vendor Confirmation</option>
+            <option value="Memorial Received">Memorial Received</option>
+            <option value="IWO Submitted">IWO Submitted</option>
+            <option value="IWO Completed">IWO Completed</option>
+          </select>
+        </div>
+
+        <div class="filter-sep"></div>
+        <button class="filter-reset-btn" onclick="resetFilters()">↺ Reset</button>
+      </div>
+
+      <!-- ACTIVE FILTER CHIPS -->
+      <div class="active-filters" id="activeFilters">
+        <span class="active-filters-label">Active filters:</span>
+        <span id="chipContainer" style="display:flex;gap:6px;flex-wrap:wrap;"></span>
+        <span id="noFiltersMsg" style="font-size:11px;color:var(--muted);">None — showing all data</span>
+      </div>
+
+      <div class="main">
+
+        <!-- Chart panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title" id="filteredChartTitle">SLA Target vs Average Time</div>
+              <div class="panel-subtitle" id="filteredChartSub">Filtered view</div>
+            </div>
+            <div style="display:flex;gap:24px;align-items:center;">
+              <div class="legend-item"><div class="legend-box" style="background:#e1dfdd;"></div><span class="legend-lbl">SLA Target</span></div>
+              <div class="legend-item"><div class="legend-dot" style="background:#0f6cbd;"></div><span class="legend-lbl">Average Time</span></div>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div class="chart-container"><canvas id="filteredChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Table panel -->
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">SLA Breach Details</div>
+              <div class="panel-subtitle" id="breachCountLabel">All breached cases</div>
+            </div>
+            <button class="export-btn" onclick="exportToCSV('filteredBreachTable')">Export to Excel</button>
+          </div>
+          <div class="panel-body" style="padding:0;">
+            <div class="table-container">
+              <table class="data-table" id="filteredBreachTable">
+                <thead>
+                  <tr>
+                    <th>Case Title</th>
+                    <th>Case Number</th>
+                    <th>Marker Type</th>
+                    <th>Location</th>
+                    <th>Customer</th>
+                    <th>Stage</th>
+                    <th>Days in Stage</th>
+                  </tr>
+                </thead>
+                <tbody id="filteredTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+// ─── DATA ───────────────────────────────────────────────────────────────────
+
+const stageTrendsConfig = {
+  sketch_received: {
+    title: 'Milestone: Sketch Received',
+    stages: [
+      { name: 'Sketch Requested', sla: 5, avg: 7.2 },
+      { name: 'Sketch Received', sla: 10, avg: 13.5 },
+      { name: 'Sketch Approved', sla: 2, avg: 4.1 }
+    ],
+    medianData: [10, 20, 8.5],
+    casesData: [120, 85, 45]
+  },
+  sketch_approved: {
+    title: 'Milestone: Sketch Approved',
+    stages: [
+      { name: 'Sketch Received', sla: 2, avg: 4.8 },
+      { name: 'Sketch Approved', sla: 2, avg: 4.5 }
+    ],
+    medianData: [8, 10],
+    casesData: [92, 40]
+  },
+  memorial_received: {
+    title: 'Milestone: Memorial Received',
+    stages: [
+      { name: 'Vendor Confirmation', sla: 2, avg: 3.4 },
+      { name: 'Memorial Received', sla: 3, avg: 5.8 },
+      { name: 'IWO Submitted', sla: 3, avg: 4.2 }
+    ],
+    medianData: [6, 12, 9],
+    casesData: [45, 38, 30]
+  },
+  iwo_completed: {
+    title: 'Milestone: Installation Work Order Completed',
+    stages: [
+      { name: 'Vendor Confirmation', sla: 3, avg: 5.1 },
+      { name: 'Memorial Received', sla: 21, avg: 26.5 },
+      { name: 'IWO Submitted', sla: 7, avg: 10.2 },
+      { name: 'IWO Completed', sla: 2, avg: 4.8 }
+    ],
+    medianData: [8, 40, 15, 7],
+    casesData: [15, 42, 20, 12]
+  }
+};
+
+// All stages flat (for overview)
+const allStages = [];
+const seenOverview = new Set();
+Object.values(stageTrendsConfig).forEach(cfg => {
+  cfg.stages.forEach((s, i) => {
+    if (!seenOverview.has(s.name)) {
+      seenOverview.add(s.name);
+      allStages.push({ ...s, median: cfg.medianData[i], cases: cfg.casesData[i] });
+    }
+  });
+});
+
+const mockTableData = [
+  { date: '2026-03-20', caseTitle: 'Smith Memorial', region: 'west', contract: 'CON-98231', family: 'Smith', mat: 'Granite', stage: 'Sketch Received', days: 16, sla: 10, milestone: 'sketch_received', loc: 'Skylawn Memorial Park' },
+  { date: '2026-02-15', caseTitle: 'Johnson Bronze', region: 'red_river', contract: 'CON-98245', family: 'Johnson', mat: 'Bronze', stage: 'Memorial Received', days: 34, sla: 21, milestone: 'memorial_received', loc: 'Restland Funeral Home' },
+  { date: '2026-03-05', caseTitle: 'Williams Upright', region: 'northern_pacific', contract: 'CON-98288', family: 'Williams', mat: 'Granite', stage: 'Sketch Requested', days: 14, sla: 5, milestone: 'sketch_received', loc: 'Valley of the Temples' },
+  { date: '2026-03-22', caseTitle: 'Davis Flat Marker', region: 'florida', contract: 'CON-98302', family: 'Davis', mat: 'Bronze', stage: 'IWO Completed', days: 7, sla: 2, milestone: 'iwo_completed', loc: 'Sunset Funeral Home' },
+  { date: '2026-01-10', caseTitle: 'Miller Estate', region: 'memorial_plan', contract: 'CON-98315', family: 'Miller', mat: 'Granite', stage: 'Sketch Approved', days: 6, sla: 2, milestone: 'sketch_approved', loc: 'Chapel of the Chimes' },
+  { date: '2026-03-18', caseTitle: 'Taylor Companion', region: 'west', contract: 'CON-98400', family: 'Taylor', mat: 'Bronze', stage: 'Vendor Confirmation', days: 6, sla: 3, milestone: 'memorial_received', loc: 'Chapel of the Light' },
+  { date: '2025-12-05', caseTitle: 'Brown Custom', region: 'red_river', contract: 'CON-98410', family: 'Brown', mat: 'Granite', stage: 'IWO Submitted', days: 12, sla: 7, milestone: 'iwo_completed', loc: 'Restland Funeral Home' },
+  { date: '2026-02-28', caseTitle: 'Wilson Ledger', region: 'northern_pacific', contract: 'CON-98450', family: 'Wilson', mat: 'Bronze', stage: 'Sketch Received', days: 15, sla: 10, milestone: 'sketch_received', loc: 'Maui Memorial Park' },
+  { date: '2026-01-20', caseTitle: 'Moore Slant', region: 'west', contract: 'CON-98501', family: 'Moore', mat: 'Granite', stage: 'Memorial Received', days: 28, sla: 21, milestone: 'memorial_received', loc: 'Skylawn Memorial Park' },
+  { date: '2026-03-10', caseTitle: 'Anderson Plaque', region: 'florida', contract: 'CON-98555', family: 'Anderson', mat: 'Bronze', stage: 'Vendor Confirmation', days: 5, sla: 2, milestone: 'memorial_received', loc: 'Sunset Funeral Home' },
+  { date: '2026-02-05', caseTitle: 'Thomas Bench', region: 'red_river', contract: 'CON-98602', family: 'Thomas', mat: 'Granite', stage: 'Sketch Requested', days: 9, sla: 5, milestone: 'sketch_received', loc: 'Restland Funeral Home' },
+  { date: '2026-03-01', caseTitle: 'Jackson Bronze', region: 'memorial_plan', contract: 'CON-98610', family: 'Jackson', mat: 'Bronze', stage: 'IWO Submitted', days: 9, sla: 3, milestone: 'memorial_received', loc: 'Chapel of the Chimes' }
+];
+
+// ─── CHART FACTORY ──────────────────────────────────────────────────────────
+
+let overviewChart = null;
+let filteredChart = null;
+
+function makeChartConfig(labels, slaData, avgData, casesData) {
+  const maxDays = Math.max(...avgData, ...slaData);
+  return {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          type: 'bar',
+          label: 'SLA Target',
+          data: slaData,
+          backgroundColor: '#e1dfdd',
+          borderRadius: 4,
+          barPercentage: 0.35,
+          order: 2
+        },
+        {
+          type: 'line',
+          label: 'Average Time',
+          data: avgData,
+          _cases: casesData,
+          backgroundColor: '#0f6cbd',
+          borderColor: '#ffffff',
+          borderWidth: 2,
+          pointRadius: 7,
+          pointHoverRadius: 9,
+          showLine: false,
+          order: 1
+        }
+      ]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: {
+          min: 0,
+          max: Math.ceil(maxDays / 5) * 5 + 5,
+          grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
+          border: { display: false },
+          ticks: { color: '#616161', font: { family: 'Segoe UI', size: 11 }, callback: v => v + 'd', stepSize: 5 },
+          title: { display: true, text: 'Days', color: '#616161', font: { size: 10, family: 'Segoe UI' } }
+        },
+        y: {
+          grid: { display: false, drawBorder: false },
+          border: { display: false },
+          ticks: { color: '#242424', font: { family: 'Segoe UI', size: 12, weight: '500' } }
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(36,36,36,0.95)',
+          titleColor: '#ffffff',
+          bodyColor: '#f3f2f1',
+          footerColor: '#c8c6c4',
+          padding: 12, boxPadding: 8,
+          usePointStyle: true,
+          callbacks: {
+            title: items => items[0].label,
+            label: item => ` ${item.dataset.label}: ${item.raw}d`,
+            footer: items => {
+              const cases = items[0].chart.config.data.datasets[1]._cases?.[items[0].dataIndex];
+              return cases != null ? `\nTotal Cases: ${cases}` : '';
+            }
+          }
+        }
+      },
+      animation: { duration: 600 }
+    }
+  };
+}
+
+// ─── PAGE 1: OVERVIEW ───────────────────────────────────────────────────────
+
+// Donut and trend chart instances
+let donutChart = null;
+let trendChart = null;
+
+function renderOverview() {
+  // ── Bar chart ──────────────────────────────────────────────
+  const labels = allStages.map(s => s.name);
+  const sla = allStages.map(s => s.sla);
+  const avg = allStages.map(s => s.avg);
+  const cases = allStages.map(s => s.cases);
+
+  const ctx = document.getElementById('overviewChart').getContext('2d');
+  if (overviewChart) overviewChart.destroy();
+  overviewChart = new Chart(ctx, makeChartConfig(labels, sla, avg, cases));
+
+  // ── Donut chart ────────────────────────────────────────────
+  const donutColors = [
+    '#0f6cbd','#2899f5','#50e6ff','#107c10','#57a300',
+    '#8764b8','#d13438'
+  ];
+  const donutLabels = allStages.map(s => s.name);
+  const donutData   = allStages.map(s => s.cases);
+
+  const dCtx = document.getElementById('donutChart').getContext('2d');
+  if (donutChart) donutChart.destroy();
+  donutChart = new Chart(dCtx, {
+    type: 'doughnut',
+    data: {
+      labels: donutLabels,
+      datasets: [{
+        data: donutData,
+        backgroundColor: donutColors,
+        borderWidth: 2,
+        borderColor: '#ffffff',
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      cutout: '68%',
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(36,36,36,0.95)',
+          titleColor: '#ffffff',
+          bodyColor: '#f3f2f1',
+          padding: 10,
+          callbacks: {
+            label: item => `  ${item.label}: ${item.raw} cases`
+          }
+        }
+      }
+    }
+  });
+
+  // Build custom legend
+  const legend = document.getElementById('donutLegend');
+  legend.innerHTML = '';
+  const total = donutData.reduce((a, b) => a + b, 0);
+  donutLabels.forEach((lbl, i) => {
+    const pct = Math.round((donutData[i] / total) * 100);
+    legend.innerHTML += `
+      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <div style="width:10px;height:10px;border-radius:2px;background:${donutColors[i]};flex-shrink:0;"></div>
+        <span style="font-size:12px;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lbl}</span>
+        <span style="font-size:12px;font-weight:600;color:var(--muted);flex-shrink:0;">${donutData[i]}</span>
+        <span style="font-size:11px;color:var(--muted);flex-shrink:0;width:30px;text-align:right;">${pct}%</span>
+      </div>`;
+  });
+
+  // ── Trend line chart — one line per stage ──────────────────
+  const trendLabels = [];
+  const base = new Date('2026-02-22');
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(base);
+    d.setDate(base.getDate() + i);
+    trendLabels.push(d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+  }
+
+  // Each stage gets a deterministic random seed so data is stable on re-renders
+  const stageSeeds = [1.0, 1.7, 2.4, 3.1, 3.8, 4.5, 5.2];
+  const trendDatasets = allStages.map((s, idx) => {
+    const color = donutColors[idx % donutColors.length];
+    const seed = stageSeeds[idx];
+    const data = [];
+    for (let i = 0; i < 30; i++) {
+      const v = Math.max(0, Math.round(
+        s.cases / 30
+        + Math.sin(i * 0.35 + seed) * (s.cases / 60)
+        + Math.cos(i * 0.6 + seed * 0.5) * (s.cases / 80)
+      ));
+      data.push(v);
+    }
+    return {
+      label: s.name,
+      data,
+      borderColor: color,
+      backgroundColor: color + '12',
+      borderWidth: 2,
+      pointRadius: 3,
+      pointHoverRadius: 5,
+      pointBackgroundColor: color,
+      fill: false,
+      tension: 0.4
+    };
+  });
+
+  const tCtx = document.getElementById('trendChart').getContext('2d');
+  if (trendChart) trendChart.destroy();
+  trendChart = new Chart(tCtx, {
+    type: 'line',
+    data: { labels: trendLabels, datasets: trendDatasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: {
+          grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false },
+          border: { display: false },
+          ticks: { color: '#616161', font: { family: 'Segoe UI', size: 11 }, maxTicksLimit: 10, maxRotation: 0 }
+        },
+        y: {
+          min: 0,
+          grid: { color: 'rgba(0,0,0,0.05)', drawBorder: false },
+          border: { display: false },
+          ticks: { color: '#616161', font: { family: 'Segoe UI', size: 11 }, stepSize: 1 }
+        }
+      },
+      plugins: {
+        legend: {
+          display: true,
+          position: 'bottom',
+          labels: {
+            color: '#242424',
+            font: { family: 'Segoe UI', size: 11 },
+            boxWidth: 12,
+            boxHeight: 3,
+            padding: 14,
+            usePointStyle: true,
+            pointStyle: 'line'
+          }
+        },
+        tooltip: {
+          backgroundColor: 'rgba(36,36,36,0.95)',
+          titleColor: '#ffffff',
+          bodyColor: '#f3f2f1',
+          padding: 10,
+          boxPadding: 6
+        }
+      },
+      animation: { duration: 600 }
+    }
+  });
+}
+
+// ─── PAGE 2: FILTERED ANALYSIS ──────────────────────────────────────────────
+
+function getFilterValues() {
+  return {
+    dateFrom: document.getElementById('dateFromFilter').value,
+    dateTo: document.getElementById('dateToFilter').value,
+    region: document.getElementById('regionFilter').value,
+    material: document.getElementById('materialFilter').value,
+    milestone: document.getElementById('milestoneFilter').value,
+    stage: document.getElementById('stageFilter').value
+  };
+}
+
+function applyFilters() {
+  const f = getFilterValues();
+
+  // Render chart
+  renderFilteredChart(f.milestone, f.stage);
+
+  // Filter table
+  const dateFrom = f.dateFrom ? new Date(f.dateFrom) : null;
+  const dateTo = f.dateTo ? new Date(f.dateTo) : null;
+  const filtered = mockTableData.filter(d => {
+    const dt = new Date(d.date);
+    if (dateFrom && dt < dateFrom) return false;
+    if (dateTo && dt > dateTo) return false;
+    if (f.region !== 'all' && d.region !== f.region) return false;
+    if (f.material !== 'all' && d.mat.toLowerCase() !== f.material) return false;
+    if (f.milestone !== 'all' && d.milestone !== f.milestone) return false;
+    if (f.stage !== 'all' && d.stage !== f.stage) return false;
+    return true;
+  });
+
+  renderFilteredTable(filtered);
+  renderActiveChips(f);
+}
+
+function renderFilteredChart(milestoneVal, stageVal) {
+  let stages = [];
+
+  if (milestoneVal === 'all') {
+    const seen = new Set();
+    Object.values(stageTrendsConfig).forEach(cfg => {
+      cfg.stages.forEach((s, i) => {
+        if (!seen.has(s.name)) {
+          seen.add(s.name);
+          stages.push({ ...s, median: cfg.medianData[i], cases: cfg.casesData[i] });
+        }
+      });
+    });
+  } else {
+    const cfg = stageTrendsConfig[milestoneVal];
+    stages = cfg.stages.map((s, i) => ({ ...s, median: cfg.medianData[i], cases: cfg.casesData[i] }));
+  }
+
+  if (stageVal !== 'all') {
+    stages = stages.filter(s => s.name === stageVal);
+  }
+
+  const title = milestoneVal === 'all'
+    ? 'SLA Target vs Average Time — All Milestones'
+    : stageTrendsConfig[milestoneVal].title;
+
+  document.getElementById('filteredChartTitle').innerText = title + (stageVal !== 'all' ? ` · ${stageVal}` : '');
+  document.getElementById('filteredChartSub').innerText =
+    stages.length ? `${stages.length} stage${stages.length > 1 ? 's' : ''} shown` : 'No matching stages';
+
+  const ctx = document.getElementById('filteredChart').getContext('2d');
+  if (filteredChart) filteredChart.destroy();
+
+  if (!stages.length) return;
+
+  filteredChart = new Chart(ctx, makeChartConfig(
+    stages.map(s => s.name),
+    stages.map(s => s.sla),
+    stages.map(s => s.avg),
+    stages.map(s => s.cases)
+  ));
+}
+
+function renderFilteredTable(data) {
+  const tbody = document.getElementById('filteredTableBody');
+  tbody.innerHTML = '';
+  document.getElementById('breachCountLabel').innerText =
+    data.length ? `${data.length} breached case${data.length > 1 ? 's' : ''} matching filters` : 'No breaches';
+
+  if (!data.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:28px;color:#616161;">No breached cases found for the selected filters.</td></tr>';
+    return;
+  }
+  data.forEach(r => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${r.caseTitle}</td>
+      <td>${r.contract}</td>
+      <td>${r.mat}</td>
+      <td>${r.loc}</td>
+      <td>${r.family}</td>
+      <td>${r.stage}</td>
+      <td><span class="status-breach">${r.days} days</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderActiveChips(f) {
+  const chipContainer = document.getElementById('chipContainer');
+  const noMsg = document.getElementById('noFiltersMsg');
+  chipContainer.innerHTML = '';
+
+  const chips = [];
+  if (f.dateFrom || f.dateTo) chips.push({ label: `Date: ${f.dateFrom || '…'} – ${f.dateTo || '…'}`, key: 'date' });
+  if (f.region !== 'all') chips.push({ label: `Region: ${f.region.replace('_', ' ')}`, key: 'region' });
+  if (f.material !== 'all') chips.push({ label: `Material: ${f.material}`, key: 'material' });
+  if (f.milestone !== 'all') chips.push({ label: `Milestone: ${f.milestone.replace('_', ' ')}`, key: 'milestone' });
+  if (f.stage !== 'all') chips.push({ label: `Stage: ${f.stage}`, key: 'stage' });
+
+  noMsg.style.display = chips.length ? 'none' : 'inline';
+  chips.forEach(c => {
+    const chip = document.createElement('span');
+    chip.className = 'chip';
+    chip.innerHTML = `${c.label}<span class="chip-x" onclick="clearFilter('${c.key}')">×</span>`;
+    chipContainer.appendChild(chip);
+  });
+}
+
+function clearFilter(key) {
+  if (key === 'date') {
+    document.getElementById('dateFromFilter').value = '';
+    document.getElementById('dateToFilter').value = '';
+  } else if (key === 'region') document.getElementById('regionFilter').value = 'all';
+  else if (key === 'material') document.getElementById('materialFilter').value = 'all';
+  else if (key === 'milestone') document.getElementById('milestoneFilter').value = 'all';
+  else if (key === 'stage') document.getElementById('stageFilter').value = 'all';
+  applyFilters();
+}
+
+function resetFilters() {
+  document.getElementById('dateFromFilter').value = '';
+  document.getElementById('dateToFilter').value = '';
+  document.getElementById('regionFilter').value = 'all';
+  document.getElementById('materialFilter').value = 'all';
+  document.getElementById('milestoneFilter').value = 'all';
+  document.getElementById('stageFilter').value = 'all';
+  applyFilters();
+}
+
+// ─── PAGE SWITCHING ──────────────────────────────────────────────────────────
+
+function switchPage(n) {
+  document.querySelectorAll('.report-page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`page${n}`).classList.add('active');
+  document.getElementById(`tab${n}`).classList.add('active');
+
+  // Redraw charts when switching (canvas size may change)
+  if (n === 1) setTimeout(renderOverview, 50);
+  if (n === 2) setTimeout(applyFilters, 50);
+}
+
+// ─── EXPORT ─────────────────────────────────────────────────────────────────
+
+function exportToCSV(tableId) {
+  const table = document.getElementById(tableId);
+  let csv = [];
+  for (let i = 0; i < table.rows.length; i++) {
+    let row = [], cols = table.rows[i].querySelectorAll('td, th');
+    for (let j = 0; j < cols.length; j++) {
+      let data = cols[j].innerText.replace(/(\r\n|\n|\r)/gm, '').trim().replace(/"/g, '""');
+      row.push('"' + data + '"');
+    }
+    csv.push(row.join(','));
+  }
+  const blob = new Blob([csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.download = 'SLA_Breach_Report.csv';
+  a.href = URL.createObjectURL(blob);
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────────────
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderOverview();
+  applyFilters(); // pre-render page 2 in background
+
+  // Attach listeners
+  ['dateFromFilter','dateToFilter','regionFilter','materialFilter','milestoneFilter','stageFilter']
+    .forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
+});
+</script>
+</body>
+</html>
