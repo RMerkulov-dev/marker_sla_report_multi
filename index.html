@@ -505,8 +505,8 @@
         </svg>
       </div>
       <div class="page-tab-info">
-        <span class="page-tab-name">Key SLA Summary</span>
-        <span class="page-tab-desc">Last 30d</span>
+        <span class="page-tab-name">Overview</span>
+        <span class="page-tab-desc">All stages</span>
       </div>
     </button>
 
@@ -535,30 +535,78 @@
     ════════════════════════════════ -->
     <div class="report-page active" id="page1">
 
+      <div class="page-header">
+        <div>
+          <div class="page-header-title">Overview</div>
+          <div class="page-header-meta">Use the filters below to explore the data</div>
+        </div>
+        <span class="page-badge">Page 1 of 2</span>
+      </div>
 
-
-      <!-- KPI Strip -->
-      <div class="kpi-strip">
-        <div class="kpi-card">
-          <div class="kpi-label">Total Active Cases</div>
-          <div class="kpi-value">3500</div>
-         
+      <!-- Filters Bar (Overview page) -->
+      <div class="filters-bar">
+        <span class="filters-title">&#x1F53D; Filters</span>
+        <div class="filter-sep"></div>
+        <div class="filter-group">
+          <span class="filter-label">Date</span>
+          <input type="date" class="filter-date" id="ov_dateFrom" title="Start Date">
+          <span style="color:var(--muted); font-size:12px;">&#8211;</span>
+          <input type="date" class="filter-date" id="ov_dateTo" title="End Date">
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Cases with failed SLA</div>
-          <div class="kpi-value breach">1350</div>
-         
+        <div class="filter-sep"></div>
+        <div class="filter-group">
+          <span class="filter-label">Region</span>
+          <select class="filter-select" id="ov_region" onchange="applyOverviewFilters()">
+            <option value="all">All Regions</option>
+            <option value="florida">Florida</option>
+            <option value="memorial_plan">Memorial Plan</option>
+            <option value="northern_pacific">Northern Pacific</option>
+            <option value="red_river">Red River</option>
+            <option value="west">West</option>
+          </select>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Average Time (Median)</div>
-          <div class="kpi-value">12d</div>
-          
+        <div class="filter-sep"></div>
+        <div class="filter-group">
+          <span class="filter-label">Material</span>
+          <select class="filter-select" id="ov_material" onchange="applyOverviewFilters()">
+            <option value="all">All Materials</option>
+            <option value="granite">Granite</option>
+            <option value="bronze">Bronze</option>
+          </select>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Time in Stage (Median)</div>
-          <div class="kpi-value ok">9d</div>
-         
+        <div class="filter-sep"></div>
+        <div class="filter-group">
+          <span class="filter-label">Milestone</span>
+          <select class="filter-select" id="ov_milestone" onchange="applyOverviewFilters()">
+            <option value="all">All Milestones</option>
+            <option value="sketch_received">Sketch Received</option>
+            <option value="sketch_approved">Sketch Approved</option>
+            <option value="memorial_received">Memorial Received</option>
+            <option value="iwo_completed">IWO Completed</option>
+          </select>
         </div>
+        <div class="filter-sep"></div>
+        <div class="filter-group">
+          <span class="filter-label">Stage</span>
+          <select class="filter-select" id="ov_stage" onchange="applyOverviewFilters()">
+            <option value="all">All Stages</option>
+            <option value="Sketch Requested">Sketch Requested</option>
+            <option value="Sketch Received">Sketch Received</option>
+            <option value="Sketch Approved">Sketch Approved</option>
+            <option value="Vendor Confirmation">Vendor Confirmation</option>
+            <option value="Memorial Received">Memorial Received</option>
+            <option value="IWO Submitted">IWO Submitted</option>
+            <option value="IWO Completed">IWO Completed</option>
+          </select>
+        </div>
+        <div class="filter-sep"></div>
+        <button class="filter-reset-btn" onclick="resetOverviewFilters()">&#8635; Reset</button>
+      </div>
+      <!-- Active chips -->
+      <div class="active-filters">
+        <span class="active-filters-label">Active filters:</span>
+        <span id="ov_chips" style="display:flex;gap:6px;flex-wrap:wrap;"></span>
+        <span id="ov_noFilters" style="font-size:11px;color:var(--muted);">None &#8212; showing all data</span>
       </div>
 
       <div class="main">
@@ -587,7 +635,8 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <div class="panel-title">Cases with failed SLAs by Stage</div>
+                <div class="panel-title">Cases by Stage</div>
+                <div class="panel-subtitle">Distribution of active cases</div>
               </div>
             </div>
             <div class="panel-body" style="display:flex; align-items:center; gap:24px;">
@@ -606,7 +655,7 @@
           <div class="panel">
             <div class="panel-header">
               <div>
-                <div class="panel-title">Monthly Trend</div>
+                <div class="panel-title">Monthly Trend — Last 30 Days</div>
                 <div class="panel-subtitle">Active cases per stage — daily view</div>
               </div>
 
@@ -926,72 +975,12 @@ function makeChartConfig(labels, slaData, avgData, casesData) {
 let donutChart = null;
 let trendChart = null;
 
+// Shared color palette (donut + trend line)
+const donutColors = ['#0f6cbd','#2899f5','#50e6ff','#107c10','#57a300','#8764b8','#d13438'];
+
 function renderOverview() {
-  // ── Bar chart ──────────────────────────────────────────────
-  const labels = allStages.map(s => s.name);
-  const sla = allStages.map(s => s.sla);
-  const avg = allStages.map(s => s.avg);
-  const cases = allStages.map(s => s.cases);
-
-  const ctx = document.getElementById('overviewChart').getContext('2d');
-  if (overviewChart) overviewChart.destroy();
-  overviewChart = new Chart(ctx, makeChartConfig(labels, sla, avg, cases));
-
-  // ── Donut chart ────────────────────────────────────────────
-  const donutColors = [
-    '#0f6cbd','#2899f5','#50e6ff','#107c10','#57a300',
-    '#8764b8','#d13438'
-  ];
-  const donutLabels = allStages.map(s => s.name);
-  const donutData   = allStages.map(s => s.cases);
-
-  const dCtx = document.getElementById('donutChart').getContext('2d');
-  if (donutChart) donutChart.destroy();
-  donutChart = new Chart(dCtx, {
-    type: 'doughnut',
-    data: {
-      labels: donutLabels,
-      datasets: [{
-        data: donutData,
-        backgroundColor: donutColors,
-        borderWidth: 2,
-        borderColor: '#ffffff',
-        hoverOffset: 6
-      }]
-    },
-    options: {
-      cutout: '68%',
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { display: false },
-        tooltip: {
-          backgroundColor: 'rgba(36,36,36,0.95)',
-          titleColor: '#ffffff',
-          bodyColor: '#f3f2f1',
-          padding: 10,
-          callbacks: {
-            label: item => `  ${item.label}: ${item.raw} cases`
-          }
-        }
-      }
-    }
-  });
-
-  // Build custom legend
-  const legend = document.getElementById('donutLegend');
-  legend.innerHTML = '';
-  const total = donutData.reduce((a, b) => a + b, 0);
-  donutLabels.forEach((lbl, i) => {
-    const pct = Math.round((donutData[i] / total) * 100);
-    legend.innerHTML += `
-      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-        <div style="width:10px;height:10px;border-radius:2px;background:${donutColors[i]};flex-shrink:0;"></div>
-        <span style="font-size:12px;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lbl}</span>
-        <span style="font-size:12px;font-weight:600;color:var(--muted);flex-shrink:0;">${donutData[i]}</span>
-        <span style="font-size:11px;color:var(--muted);flex-shrink:0;width:30px;text-align:right;">${pct}%</span>
-      </div>`;
-  });
+  // Bar + Donut handled by applyOverviewFilters (filter-aware)
+  applyOverviewFilters();
 
   // ── Trend line chart — one line per stage ──────────────────
   const trendLabels = [];
@@ -1226,6 +1215,118 @@ function resetFilters() {
   applyFilters();
 }
 
+// ─── PAGE 1: OVERVIEW FILTERS ───────────────────────────────────────────────
+
+function getOverviewFilters() {
+  return {
+    dateFrom: document.getElementById('ov_dateFrom').value,
+    dateTo:   document.getElementById('ov_dateTo').value,
+    region:   document.getElementById('ov_region').value,
+    material: document.getElementById('ov_material').value,
+    milestone:document.getElementById('ov_milestone').value,
+    stage:    document.getElementById('ov_stage').value
+  };
+}
+
+function applyOverviewFilters() {
+  const f = getOverviewFilters();
+
+  // ── Filter allStages based on milestone/stage selection ──
+  let stages = [];
+  if (f.milestone === 'all') {
+    const seen = new Set();
+    Object.values(stageTrendsConfig).forEach(cfg => {
+      cfg.stages.forEach((s, i) => {
+        if (!seen.has(s.name)) {
+          seen.add(s.name);
+          stages.push({ ...s, avg: cfg.stages[i].avg, median: cfg.medianData[i], cases: cfg.casesData[i] });
+        }
+      });
+    });
+  } else {
+    const cfg = stageTrendsConfig[f.milestone];
+    stages = cfg.stages.map((s, i) => ({ ...s, median: cfg.medianData[i], cases: cfg.casesData[i] }));
+  }
+  if (f.stage !== 'all') stages = stages.filter(s => s.name === f.stage);
+
+  // ── Redraw bar chart ──
+  const labels = stages.map(s => s.name);
+  const sla    = stages.map(s => s.sla);
+  const avg    = stages.map(s => s.avg);
+  const cases  = stages.map(s => s.cases);
+  const ctx = document.getElementById('overviewChart').getContext('2d');
+  if (overviewChart) overviewChart.destroy();
+  if (stages.length) overviewChart = new Chart(ctx, makeChartConfig(labels, sla, avg, cases));
+
+  // ── Redraw donut ──
+  const dCtx = document.getElementById('donutChart').getContext('2d');
+  if (donutChart) donutChart.destroy();
+  if (stages.length) {
+    donutChart = new Chart(dCtx, {
+      type: 'doughnut',
+      data: {
+        labels: stages.map(s => s.name),
+        datasets: [{ data: stages.map(s => s.cases), backgroundColor: donutColors, borderWidth: 2, borderColor: '#ffffff', hoverOffset: 6 }]
+      },
+      options: {
+        cutout: '68%', responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { backgroundColor: 'rgba(36,36,36,0.95)', titleColor: '#fff', bodyColor: '#f3f2f1', padding: 10,
+            callbacks: { label: item => `  ${item.label}: ${item.raw} cases` }
+          }
+        }
+      }
+    });
+    const total = stages.reduce((a, s) => a + s.cases, 0);
+    const legend = document.getElementById('donutLegend');
+    legend.innerHTML = '';
+    stages.forEach((s, i) => {
+      const pct = Math.round((s.cases / total) * 100);
+      legend.innerHTML += `<div style="display:flex;align-items:center;gap:8px;min-width:0;">
+        <div style="width:10px;height:10px;border-radius:2px;background:${donutColors[i % donutColors.length]};flex-shrink:0;"></div>
+        <span style="font-size:12px;color:var(--text);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${s.name}</span>
+        <span style="font-size:12px;font-weight:600;color:var(--muted);flex-shrink:0;">${s.cases}</span>
+        <span style="font-size:11px;color:var(--muted);flex-shrink:0;width:30px;text-align:right;">${pct}%</span>
+      </div>`;
+    });
+  }
+
+  // ── Active chips ──
+  const chips = document.getElementById('ov_chips');
+  const noMsg = document.getElementById('ov_noFilters');
+  chips.innerHTML = '';
+  const active = [];
+  if (f.dateFrom || f.dateTo) active.push({ label: `Date: ${f.dateFrom||'…'} – ${f.dateTo||'…'}`, key: 'date' });
+  if (f.region   !== 'all')   active.push({ label: `Region: ${f.region.replace('_',' ')}`, key: 'region' });
+  if (f.material !== 'all')   active.push({ label: `Material: ${f.material}`, key: 'material' });
+  if (f.milestone!== 'all')   active.push({ label: `Milestone: ${f.milestone.replace('_',' ')}`, key: 'milestone' });
+  if (f.stage    !== 'all')   active.push({ label: `Stage: ${f.stage}`, key: 'stage' });
+  noMsg.style.display = active.length ? 'none' : 'inline';
+  active.forEach(c => {
+    chips.innerHTML += `<span class="chip">${c.label}<span class="chip-x" onclick="clearOverviewFilter('${c.key}')">×</span></span>`;
+  });
+}
+
+function clearOverviewFilter(key) {
+  if (key === 'date')      { document.getElementById('ov_dateFrom').value = ''; document.getElementById('ov_dateTo').value = ''; }
+  else if (key === 'region')   document.getElementById('ov_region').value = 'all';
+  else if (key === 'material') document.getElementById('ov_material').value = 'all';
+  else if (key === 'milestone')document.getElementById('ov_milestone').value = 'all';
+  else if (key === 'stage')    document.getElementById('ov_stage').value = 'all';
+  applyOverviewFilters();
+}
+
+function resetOverviewFilters() {
+  document.getElementById('ov_dateFrom').value = '';
+  document.getElementById('ov_dateTo').value = '';
+  document.getElementById('ov_region').value = 'all';
+  document.getElementById('ov_material').value = 'all';
+  document.getElementById('ov_milestone').value = 'all';
+  document.getElementById('ov_stage').value = 'all';
+  applyOverviewFilters();
+}
+
 // ─── PAGE SWITCHING ──────────────────────────────────────────────────────────
 
 function switchPage(n) {
@@ -1266,11 +1367,17 @@ function exportToCSV(tableId) {
 
 document.addEventListener('DOMContentLoaded', () => {
   renderOverview();
+  applyOverviewFilters();
   applyFilters(); // pre-render page 2 in background
 
-  // Attach listeners
+  // Page 2 filter listeners
   ['dateFromFilter','dateToFilter','regionFilter','materialFilter','milestoneFilter','stageFilter']
     .forEach(id => document.getElementById(id).addEventListener('change', applyFilters));
+
+  // Page 1 filter listeners (date inputs)
+  ['ov_dateFrom','ov_dateTo'].forEach(id => {
+    document.getElementById(id).addEventListener('change', applyOverviewFilters);
+  });
 });
 </script>
 </body>
